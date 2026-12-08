@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+test-results/
+test-reports/
+agent-runs/
+playwright/.auth/
+report.html
+.env
+.env.*
+!.env.example
