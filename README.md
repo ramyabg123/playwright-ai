@@ -63,6 +63,45 @@ After VS Code reloads the workspace configuration:
 
 Review MCP actions before approving writes or changes to Jira issues and Atlassian pages.
 
+## AI Agents and Orchestration
+
+The workspace provides a user-invocable **AI Agent Factory** for coordinating the QA workflow. In GitHub Copilot Chat, select **AI Agent Factory** and provide a Jira issue key or user story plus the stages you want to run. The factory uses the authorized Jira integration when available, clarifies ambiguous requirements, coordinates specialists, validates their outputs, and records each run. Specialists work only within their assigned scope.
+
+### Agent roles
+
+- [AI Agent Factory](.github/agents/ai-agent-factory.agent.md): owns intake, clarification, stage sequencing, approvals, scope control, and run logs.
+- [Test Planner Agent](.github/agents/test-planner.agent.md): maps requirements to risks, scenarios, test levels, and coverage gaps.
+- [Test Case Generator](.github/agents/test-case-generator.agent.md): creates traceable positive, negative, edge, and boundary cases from an approved plan.
+- [Automation Code Generator Agent](.github/agents/automation-code-generator.agent.md): implements approved cases as pytest and Playwright tests using the repository's page objects and fixtures.
+- [Test Execution Agent](.github/agents/test-execution.agent.md): runs the requested pytest target and reports outcomes and artifacts; retries are opt-in.
+- [Failure Analysis Agent](.github/agents/failure-analysis.agent.md): classifies existing failures from output and artifacts; it does not rerun tests or edit code.
+- [Locator Self-Healing Agent](.github/agents/locator-self-healing.agent.md): diagnoses locator failures and evaluates candidate selectors; permanent changes require separate approval.
+- [Test Reporting Agent](.github/agents/test-reporting.agent.md): summarizes available execution results, coverage evidence, failures, retries, and artifacts.
+- [Test Maintenance Agent](.github/agents/test-maintenance.agent.md): reviews automation for stale, duplicated, brittle, or costly tests and recommends focused maintenance.
+
+### Workflow and approvals
+
+The factory uses a staged workflow and pauses at approval gates:
+
+1. **Intake and clarify:** Read the Jira story and relevant project evidence. The [grill-me skill](.github/skills/grill-me/SKILL.md) guides a one-question-at-a-time clarification interview and decision log.
+2. **Plan:** The Test Planner maps each acceptance criterion to scenarios or explicitly records a gap. The plan is saved under `test-artifacts/plans/` before plan approval is requested.
+3. **Design cases:** After plan approval, the Test Case Generator creates traceable cases under `test-artifacts/cases/`. The factory waits for case approval before automation.
+4. **Automate:** After case approval, the user approves an exact file allowlist. The default is `tests/**` and `pages/**`; changes to configuration, fixtures, dependencies, or workflows need separate path-level approval.
+5. **Execute:** Tests run only when requested. Production, destructive, data-mutating, or externally consequential tests need fresh, explicit confirmation.
+6. **Analyze and report:** Failures are preserved for diagnosis. Failure analysis is read-only; locator changes need separate approval. The reporting agent summarizes available run evidence after execution.
+
+Each orchestration run creates a timestamped Markdown record in `agent-runs/`. Plans and cases retain their issue key and UTC timestamp in their filenames. The factory records approvals, allowed paths, invoked agents, validation results, artifacts, and unresolved risks; it must not treat one stage's approval as approval for the next.
+
+### Skills and instructions
+
+Skills provide task-specific guidance and are used when relevant:
+
+- [Grill Me](.github/skills/grill-me/SKILL.md): structured clarification and decision interviews.
+- [Locator Strategy](.github/skills/locator-strategy/SKILL.md): choosing and validating accessible, stable Playwright locators.
+- [Playwright Auth State](.github/skills/playwright-auth-state/SKILL.md): creating and reusing authenticated browser state while protecting cookies and tokens.
+
+The [CI Artifact Conventions instruction](.github/instructions/ci-artifact-conventions.instructions.md) applies to `.github/workflows/**`. It standardizes artifact naming, retention, output paths, and sensitive-data handling for test reports, screenshots, traces, videos, and build outputs.
+
 ## Environments
 
 Configure `.env` with environment-specific URLs and credentials.
