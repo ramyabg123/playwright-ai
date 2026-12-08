@@ -8,8 +8,6 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    env:
-      BASE_URL: https://practicetestautomation.com/practice-test-login/
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,6 +15,8 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
       - run: python -m playwright install --with-deps chromium
+      - name: Prepare test report directory
+        run: mkdir -p test-reports
       - name: Require KAN-2 test credentials
         env:
           KAN2_TEST_USERNAME: ${{ secrets.KAN2_TEST_USERNAME }}
@@ -24,10 +24,16 @@ jobs:
         run: |
           test -n "$KAN2_TEST_USERNAME" || { echo "Missing repository secret KAN2_TEST_USERNAME"; exit 1; }
           test -n "$KAN2_TEST_PASSWORD" || { echo "Missing repository secret KAN2_TEST_PASSWORD"; exit 1; }
-      - run: pytest --html=report.html --self-contained-html
+      - name: Run KAN-2 login tests
+        run: pytest tests/test_app_login.py --html=test-reports/kan2-login.html --self-contained-html
         env:
+          BASE_URL: https://practicetestautomation.com/practice-test-login/
           KAN2_TEST_USERNAME: ${{ secrets.KAN2_TEST_USERNAME }}
           KAN2_TEST_PASSWORD: ${{ secrets.KAN2_TEST_PASSWORD }}
+      - name: Run example home tests
+        run: pytest tests/test_example_home.py --html=test-reports/example-home.html --self-contained-html
+        env:
+          BASE_URL: https://example.com
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -35,4 +41,4 @@ jobs:
           retention-days: 14
           path: |
             test-results/
-            report.html
+            test-reports/
