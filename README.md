@@ -1,6 +1,8 @@
-# Python Playwright Starter
+# playwright-ai
 
-A small pytest + Playwright starter using the synchronous API and `pytest-playwright` fixtures. The smoke test targets `https://example.com`; replace its URL and locator with your application.
+Python pytest and Playwright project for automating web login tests with reusable page objects, environment-based configuration, AI agents, and MCP servers.
+
+This project uses the synchronous Playwright API and `pytest-playwright` fixtures. The example smoke test targets `https://example.com`; the KAN-2 login tests target the Practice Test Automation login page.
 
 ## Setup
 
