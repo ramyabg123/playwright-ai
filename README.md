@@ -29,6 +29,73 @@ pytest --html=report.html --self-contained-html
 
 Install another browser before selecting it, for example `python -m playwright install firefox`. The default pytest options use Chromium headlessly and retain traces/videos on failure plus failure screenshots in `test-results/`. Open a trace with `python -m playwright show-trace path/to/trace.zip`.
 
+## Agent and Playwright Automation Rules
+
+The complete project-wide agent instructions are maintained in [AGENT.md](AGENT.md). Keep automation changes aligned with these rules:
+
+### Test Structure
+
+- Use Python, the Playwright Python sync API, pytest, and `pytest-playwright`.
+- Reuse fixtures from `conftest.py`; do not create standalone browser setup in test modules.
+- Place browser tests in `tests/` as `test_*.py` files.
+- Use descriptive names and Jira test-case IDs when available.
+- Keep tests independent and runnable in isolation, with no shared state or execution-order dependencies.
+- Use `--target-env dev|qa|beta|staging|prod` for non-default environments.
+- Create a fresh browser context per test unless reuse is explicitly required and isolated.
+
+### Page Objects and Locators
+
+- Reuse and extend page-object classes under `pages/`.
+- Type-annotate page-object methods and accept `playwright.sync_api.Page` where appropriate.
+- Keep assertions in tests, not in page-object methods.
+- Prefer `get_by_role`, `get_by_label`, `get_by_placeholder`, and `get_by_text`.
+- Use `exact=True` for role, label, and text locators when exact matching is contractually relevant.
+- Use stable `data-testid` attributes only when semantic locators are unavailable.
+- Avoid XPath, positional selectors, dynamic nth-child selectors, and implementation-specific CSS selectors.
+- Centralize locator logic in page objects instead of repeating it in test bodies.
+
+### Assertions and Waiting
+
+- Use Playwright `expect` assertions for visible state, enabled state, values, text, attributes, counts, URLs, and titles.
+- Rely on Playwright auto-waiting and web-first assertions.
+- Never use fixed `time.sleep` waits.
+- Prefer exact URLs or compiled URL regexes for navigation assertions.
+- Assert meaningful user behavior and application outcomes rather than implementation details.
+- Close resources created outside fixture-managed contexts.
+
+### Authentication and Secrets
+
+- Never hardcode credentials in tests or page objects.
+- Read credentials through `.env` and `AppConfig`.
+- For `dev`, use `TEST_USERNAME` and `TEST_PASSWORD`. For other environments, use `<ENV>_TEST_USERNAME` and `<ENV>_TEST_PASSWORD`.
+- Generate state with `python scripts/create_auth_state.py --target-env <env>`.
+- Store authentication state under `playwright/.auth/<env>-user.json`; do not commit secrets or state files.
+- Use the `authenticated_page` fixture for tests that require saved authentication.
+- Never log passwords, storage-state contents, tokens, cookies, or other sensitive values.
+
+### Reliability and Artifacts
+
+- Run one scenario per test unless a viewport loop is intentionally part of the scenario.
+- Clean up state created by tests and avoid permanently changing shared application data.
+- Test desktop and mobile viewports through `page.set_viewport_size`.
+- Use existing action and navigation timeouts from `conftest.py` and `AppConfig`.
+- Preserve the Chromium, tracing, video, and screenshot options in `pytest.ini`.
+- Run a narrow pytest selection first, then the affected test file.
+- Use `pytest -n auto` only after test isolation is confirmed.
+- Keep generated reports and evidence in `test reports/` and `test-results/`.
+- Inspect failure traces, screenshots, and videos before changing locators or retrying.
+
+## Automation Commands
+
+```powershell
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+pytest -v
+pytest -v tests/test_app_login.py
+pytest -v tests/test_app_login.py::test_tc007_valid_sign_in_grants_access --target-env dev
+python scripts/create_auth_state.py --target-env dev
+```
+
 ## MCP servers
 
 This workspace includes Playwright and Atlassian MCP servers in `.vscode/mcp.json`.
