@@ -31,7 +31,7 @@ Install another browser before selecting it, for example `python -m playwright i
 
 ## Agent and Playwright Automation Rules
 
-The complete project-wide agent instructions are maintained in [AGENT.md](AGENT.md). Keep automation changes aligned with these rules:
+The complete project-wide agent instructions are maintained in [AGENTS.md](AGENTS.md). Keep automation changes aligned with these rules:
 
 ### Test Structure
 
