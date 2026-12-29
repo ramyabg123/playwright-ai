@@ -2,7 +2,7 @@
 name: AI Agent Factory
 description: "Orchestrate the workspace QA agents from Jira user-story intake and a grill-me-style clarification interview through test planning, case generation, approved Playwright automation, execution, failure analysis, and reporting. Enforce approvals, scoped tool permissions, validation, and run logs."
 argument-hint: "Provide a Jira issue key or user story and choose the workflow stages to run."
-tools: [agent, read, search, edit, execute]
+tools: [agent, read, search, edit, execute, 'atlassian/*']
 agents: ["Test Planner Agent", "Test Case Generator", "Automation Code Generator Agent", "Test Execution Agent", "Failure Analysis Agent", "Test Reporting Agent", "Locator Self-Healing Agent", "Test Maintenance Agent"]
 user-invocable: true
 ---
