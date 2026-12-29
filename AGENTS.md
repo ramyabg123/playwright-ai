@@ -76,7 +76,7 @@
 - Preserve the pytest configuration in `pytest.ini` for Chromium, tracing, screenshots, and video behavior.
 - Run Playwright tests with `pytest -v` or a narrow node ID first; use `pytest -n auto` only when test isolation is confirmed.
 - Treat failure traces, screenshots, videos, HTML reports, and XML reports as generated artifacts.
-- Keep reports under the existing `test reports/` and `test-results/` areas rather than adding ad hoc report locations.
+- Keep reports under the existing `test-reports/` and `test-results/` areas rather than adding ad hoc report locations.
 - Add useful assertions and failure context, but do not print credentials or sensitive state.
 
 ## Verification

@@ -82,7 +82,7 @@ The complete project-wide agent instructions are maintained in [AGENTS.md](AGENT
 - Preserve the Chromium, tracing, video, and screenshot options in `pytest.ini`.
 - Run a narrow pytest selection first, then the affected test file.
 - Use `pytest -n auto` only after test isolation is confirmed.
-- Keep generated reports and evidence in `test reports/` and `test-results/`.
+- Keep generated reports and evidence in `test-reports/` and `test-results/`.
 - Inspect failure traces, screenshots, and videos before changing locators or retrying.
 
 ## Automation Commands
@@ -154,7 +154,7 @@ The factory uses a staged workflow and pauses at approval gates:
 2. **Plan:** The Test Planner maps each acceptance criterion to scenarios or explicitly records a gap. The plan is saved under `test-artifacts/plans/` before plan approval is requested.
 3. **Design cases:** After plan approval, the Test Case Generator creates traceable cases under `test-artifacts/cases/`. The factory waits for case approval before automation.
 4. **Automate:** After case approval, the user approves an exact file allowlist. The default is `tests/**` and `pages/**`; changes to configuration, fixtures, dependencies, or workflows need separate path-level approval.
-5. **Execute:** Tests run only when requested. Production, destructive, data-mutating, or externally consequential tests need fresh, explicit confirmation.
+5. **Execute:** Tests run only when requested, except that approving automation also approves one focused, safe run of the new tests on a non-production target. Production, destructive, data-mutating, or externally consequential tests need fresh, explicit confirmation.
 6. **Analyze and report:** Failures are preserved for diagnosis. Failure analysis is read-only; locator changes need separate approval. The reporting agent summarizes available run evidence after execution.
 
 Each orchestration run creates a timestamped Markdown record in `agent-runs/`. Plans and cases retain their issue key and UTC timestamp in their filenames. The factory records approvals, allowed paths, invoked agents, validation results, artifacts, and unresolved risks; it must not treat one stage's approval as approval for the next.
